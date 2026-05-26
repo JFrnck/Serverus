@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  serverus:
+    build: .
+    container_name: serverus
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ~/.kube/config:/root/.kube/config:ro
+      - ~/.codie:/root/.codie
+      - ./knowledge_base:/app/knowledge_base
+      - ./core_data:/app/core_data
+      - ./outputs:/app/outputs
+    env_file:
+      - .env
+    tty: true
+    stdin_open: true

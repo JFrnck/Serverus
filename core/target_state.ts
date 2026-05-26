@@ -1,4 +1,7 @@
-const kv = await Deno.openKv();
+import { ensureDir } from "@std/fs";
+
+await ensureDir("./core_data");
+const kv = await Deno.openKv("./core_data/target_state.db");
 
 export async function save_asset(type: "ip" | "port" | "service" | "vuln", value: string, metadata: object = {}) {
   const key = ["target", type, value];

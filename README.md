@@ -1,84 +1,84 @@
-# Codie: Tu Agente Autónomo de Ingeniería de Software Local
+# Serverus
 
-Codie es un asistente de Inteligencia Artificial ejecutable directamente desde tu terminal local. Funciona bajo una arquitectura Multi-Agente enfocada a la ingeniería de software y la productividad diaria.
+Serverus (anteriormente Codie) es una Plataforma de Operaciones de Seguridad (SecOps) autónoma y orquestada, diseñada con arquitectura "Cerebro en TypeScript, Brazos en Python" utilizando el estándar **MCP (Model Context Protocol)**. 
+
+Serverus proporciona capacidades completas de auditoría ofensiva y defensiva (Pentesting, CSPM, Análisis de Logs Ruidosos con Machine Learning, y Memoria Vectorial RAG) directamente desde la terminal o contenedor.
 
 ## Características Principales
 
-*   **Enrutador Inteligente (Semantic Router):** Codie posee un enrutador semántico veloz. Cuando escribes tu orden, un pequeño análisis inicial (1 token) decide a qué agente despachar la tarea:
-    *   *Coder Agent:* Tiene acceso a tu sistema de archivos, puede listar, leer e interpretar código local o ejecutar comandos Bash (si lo permites).
-    *   *Prod Agent:* Gestiona tareas de productividad interactuando con integraciones externas como Notion y Gmail.
-*   **Persistencia Local en SQLite:** Todas las conversaciones, iteraciones lógicas y uso de herramientas se graban de manera persistente localmente en `~/.codie/memory.db`.
-*   **Escudo HITL (Human-In-The-Loop):** Seguridad asimétrica. El agente es capaz de leer archivos de manera silenciosa para analizar el entorno rápidamente, pero **jamás escribirá o alterará un archivo ni ejecutará comandos en la consola** sin presentar primero en la terminal una vista previa (`preview`) obligando al usuario a aceptar o declinar.
-*   **Auto-corrección Silenciosa:** Si Codie ejecuta un comando o intenta leer un archivo que resulta en error (ej. File Not Found), intercepta nativamente ese `stderr` devolviéndoselo a la propia IA para que se auto-corrija automáticamente antes de contestarte.
-*   **Alma ("Soul"):** Codie posee un sistema de configuración de "Alma" guardado en `~/.codie/soul.md`. Es un archivo markdown editable donde puedes forjar directivas maestras personalizadas para el modelo principal.
+1. **Cerebro en Deno (TypeScript):** Un enrutador inteligente y persistente (Deno KV) que decide qué herramientas usar usando el enfoque Human in the Loop (HITL) o de forma autónoma.
+2. **Servidores MCP en Python:**
+   - `infra-mcp`: Contenerización de ataques (Docker-out-of-Docker) y CSPM local (Checkov).
+   - `ml-mcp`: Machine Learning (Scikit-Learn) para el análisis de logs ruidosos y detección de anomalías.
+   - `rag-mcp`: Memoria cognitiva vectorial (ChromaDB) para ingestar y referenciar documentación técnica y exploits.
+3. **Modo Watchdog:** Auditoría continua sin intervención, con reporte de diferencias y webhooks a Slack/Discord.
+4. **Reportes Ejecutivos:** Compilación automática de estado de infraestructura en un Markdown unificado.
 
-## Novedades en V2.2.0 (UX Terminal: Syntax Highlighting & Editor Bridge)
+## Arquitectura de Despliegue (Docker Plug & Play)
 
-*   **Syntax Highlighting en Terminal:** Las respuestas de Codie ahora renderizan bloques de código con colores de sintaxis reales (TypeScript, JSON, Bash, etc.) directamente en la terminal, gracias al motor `cli-highlight`. Texto en **negrita**, *itálica* y `código inline` también se formatea visualmente.
-*   **Puente a VS Code (`/edit`):** Escribe `/edit` o `/code` en el prompt para abrir VS Code con un archivo temporal. Pega código masivo, guarda y cierra la pestaña — Codie captura el contenido y lo envía a la IA. Cascada de editores resiliente: `code` → `$EDITOR` → `nano` → `vim`.
-*   **Echo Seguro del Input:** Para prompts cortos (< 10 líneas), la CLI limpia el texto crudo y lo repinta con Syntax Highlighting aplicado. Para bloques grandes, se omite la limpieza ANSI para proteger el historial de scroll de la terminal.
+Serverus soporta un despliegue inmediato mediante `docker-compose`. La imagen híbrida contiene tanto el runtime de Deno como entornos pre-configurados de Python (gestionados con `uv`).
 
-## Novedades en V2.1.0 (Memoria a Largo Plazo y Auto-Aprendizaje)
+### Requisitos
+- Docker y Docker Compose
+- (Opcional) Configuración de Kubernetes en `~/.kube/config`
+- Clave de API de tu LLM favorito (OpenAI, Gemini, Anthropic, Ollama local).
 
-*   **Bóveda de Conocimiento (Deno KV):** Codie ahora posee memoria a largo plazo gracias a una base de datos local súper rápida (`knowledge_vault.db`). Un algoritmo de particionamiento inteligente permite almacenar documentaciones masivas superando los límites estándar de Deno KV.
-*   **Auto-Aprendizaje Seguro (Jina AI):** Cuando le pides una tecnología que no conoce, la herramienta `web_search_and_learn` navega a la web, procesa el Markdown vía Jina AI, pasa por la aduana de seguridad (HITL) y lo guarda permanentemente en su "cerebro".
-*   **Ingestión Manual vía CLI:** Nuevo subcomando global `codie learn <archivo.md> <Tecnología>`. Codie leerá, particionará y memorizará automáticamente tus archivos de configuración privados o reglas de negocio locales, inyectándolas en sus futuros prompts para siempre.
+### Instalación Rápida
 
-## Novedades en V2.0.0 (Agent Orchestrator)
+1. Clona el repositorio:
+   ```bash
+   git clone <tu-repo> Serverus
+   cd Serverus
+   ```
 
-*   **Aprobación Diferida (HITL Global):** Seguridad asimétrica centralizada. Codie agrupa múltiples comandos destructivos y solicita tu aprobación global en un único menú interactivo, permitiéndote modificar argumentos JSON antes de ejecutar.
-*   **Bucle ReAct (Auto-Corrección):** Capacidad de iteración y razonamiento profundo con límite de seguridad (`maxSteps`). Codie detecta fallos silenciosamente, procesa el `stderr` en memoria y usa nuevas herramientas para reparar errores sin interrumpir al usuario.
-*   **Delegación Multi-Agente:** El Orquestador inyecta un sub-agente (ej. `Gemini`, `Ollama`) vía la herramienta `delegate_task` para tareas simples, salvaguardando los créditos de modelos costosos como Claude 3.5 Sonnet. Todo contenido en cajas negras aisladas.
-*   **Despliegue CLI Global:** Puedes invocar `codie` en cualquier directorio gracias a la instalación nativa usando `deno install`.
-*   **Perfil Agnóstico Completamente Dinámico:** Soporte nativo para Claude y APIs compatibles con OpenAI.
-*   **Mega-Setup:** Configura desde la consola todas tus API keys en una bóveda segura (`~/.codie/config.json`).
+2. Configura el entorno:
+   Copia el archivo `.env.example` a `.env` y rellena tus claves de API y configuración.
+   ```bash
+   cp .env.example .env
+   ```
+   *(Nota: Serverus leerá las variables de `.env`, pero si lo corres en local, también buscará configuraciones interactivas pasadas en `~/.codie/config.json`).*
 
-## Novedades en v1.1.0
+3. Construye la imagen (esto instalará Deno y sincronizará los paquetes de Python de los servidores MCP):
+   ```bash
+   docker-compose build
+   ```
 
-*   **Motor Dinámico de Playbooks:** Capacidad de crear e inyectar al vuelo reglas específicas por stack (ej. `frontend_vite_tw4.md`) usando un selector visual interactivo, manteniendo el System Prompt modular.
-*   **Web Surfer (Jina AI):** Herramienta integrada de scraping ligero (`read_documentation`) que le permite a Codie escanear cualquier URL de internet y transformarla a Markdown puro instantáneamente para asimilar documentación externa actualizada.
-*   **Orquestación en Segundo Plano:** Ahora Codie puede lanzar servidores de desarrollo (`npm run dev`), desvincularlos de su ciclo de eventos (detach mode), memorizar su PID, y apagarlos quirúrgicamente usando la API nativa de Deno.
-*   **Crash Recovery (Auto-Sanitización):** Un sistema residente que protege la integridad de tu archivo SQLite. Si interrumpes a Codie abruptamente (`Ctrl+C`), el sistema auto-podará las peticiones huérfanas en el siguiente reinicio para garantizar que OpenAI no lance errores de protocolo (Error 400).
+## Uso
 
-## Instalación y Configuración
-
-Puedes compilar e instalar Codie usando Deno nativamente en cualquier sistema operativo. Los binarios auto-contenidos quedarán en la carpeta `/bin` de tu directorio de trabajo.
-
-1.  Asegúrate de tener [Deno](https://deno.com/) instalado.
-2.  Clona el repositorio local.
-3.  Ejecuta el script de compilación transversal para tu sistema operativo preferido:
-    *   Mac Intel: `deno task build:mac`
-    *   Mac M1/M2/M3: `deno task build:mac-m1`
-    *   Windows: `deno task build:windows`
-    *   Linux: `deno task build:linux`
-
-### El Comando Setup
-
-Una vez que tengas el binario de Codie empaquetado (o ejecutándolo desde fuente), inicializa la bóveda usando:
-
+### Modo Interactivo (CLI Standard)
+Lanza el contenedor acoplándote a su TTY interactiva:
 ```bash
-codie setup
+docker-compose run --rm serverus
 ```
+Dentro de la consola, podrás charlar directamente con el agente para realizar auditorías.
 
-Esto desplegará un asistente en la consola para inyectar tus variables y credenciales en `~/.codie/config.json`.
-1. **OpenAI API Key (Obligatorio):** Permite el uso del cerebro central (`gpt-4o-mini`).
-2. **Notion API Key (Opcional):** Permite la escritura en páginas o bases de datos de Notion para el Prod Agent.
-3. **Gmail OAuth (Opcional):** Permite leer tu bandeja de correos. Exige un **Client ID** y un **Client Secret** desde Google Cloud Platform.
+### Modo Watchdog (Auditoría Continua)
+Si deseas que Serverus audite pasivamente en segundo plano y te notifique si hay cambios en la postura de seguridad:
+```bash
+docker-compose run -d serverus deno run -A --unstable-kv main.ts --watchdog
+```
+*Se recomienda tener configurado `WEBHOOK_URL` en tu `.env` para recibir la notificación.*
 
-## Guía: Cómo Configurar Google Cloud Platform (Para Gmail)
+## Volúmenes y Persistencia
 
-El Agente de Productividad ("Prod Agent") requiere consultar correos electrónicos utilizando el protocolo OAuth 2.0 seguro. Para poder proporcionar el `Client ID` y el `Client Secret` en la fase de `codie setup`, sigue estos pasos exactos:
+El `docker-compose.yml` preconfigurado monta los siguientes volúmenes:
+- `/var/run/docker.sock`: Para permitir que `infra-mcp` lance contenedores (Docker-out-of-Docker).
+- `./knowledge_base`: Para la base de datos ChromaDB (memoria RAG).
+- `./core_data`: Para la base de datos Deno KV (memoria Target State a corto plazo).
+- `./outputs`: Para los reportes ejecutivos Markdown.
 
-1. Visita la [Consola de Google Cloud](https://console.cloud.google.com/).
-2. Crea un **Nuevo Proyecto** (Ej: "Codie Personal Agent").
-3. Navega hacia **APIs y Servicios** > **Biblioteca**.
-4. Busca y habilita la **Gmail API**.
-5. Ve a **APIs y Servicios** > **Pantalla de Consentimiento de OAuth**.
-   * Elige tipo de usuario **Externo** o **Interno** (Interno si tienes Google Workspace, Externo si usas cuenta pública de @gmail).
-   * Rellena el nombre de la app (Ej: "Codie Agent") y un correo de contacto de desarrollador.
-   * En "Permisos" (Scopes), añade explícitamente el permiso: `.../auth/gmail.readonly` (para garantizar lectura de seguridad sin derecho a enviar correos a tu nombre).
-   * Añade tu propio correo electrónico personal en **Usuarios de Prueba**.
-6. Ve a **APIs y Servicios** > **Credenciales**.
-7. Haz clic en **Crear Credenciales** > **ID de cliente de OAuth**.
-8. En Tipo de Aplicación elige **App de Escritorio** (Desktop App).
-9. ¡Listo! Se generará tu **Client ID** y tu **Client Secret**. Cópialos y pégalos cuando ejecutes `codie setup`.
+## Desarrollo Local
+Serverus está construido usando librerías modernas. Si prefieres correrlo nativamente sin Docker, necesitas:
+- Deno v2+
+- Python 3.12+ y `uv`
+
+Ejecuta la sincronización en los MCP:
+```bash
+cd mcp-servers/infra-mcp && uv sync
+cd ../ml-mcp && uv sync
+cd ../rag-mcp && uv sync
+```
+Y luego inicia la aplicación:
+```bash
+deno run -A --unstable-kv main.ts
+```

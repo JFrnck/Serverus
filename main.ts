@@ -8,6 +8,13 @@ import { ChatMessage } from "./core/llm_client.ts";
 import { initDB, addMessage, getHistory, clearSession } from "./core/memory.ts";
 import { route } from "./core/router.ts";
 import { initMcpClient, closeMcpClient } from "./core/mcp_client.ts";
+import { load } from "@std/dotenv";
+
+try {
+  await load({ export: true });
+} catch (_e) {
+  // Ignorar si no hay archivo .env
+}
 
 if (import.meta.main) {
   const args = Deno.args;
