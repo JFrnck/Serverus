@@ -43,13 +43,21 @@ Serverus soporta un despliegue inmediato mediante `docker-compose`. La imagen h�
    docker-compose build
    ```
 
+4. **Configura el comando rápido (Recomendado):**
+   Para abrir la interfaz simplemente escribiendo `serverus` en tu terminal, añade este alias (ej. en tu `~/.zshrc` o `~/.bashrc`):
+   ```bash
+   alias serverus="docker-compose -f $(pwd)/docker-compose.yml run --rm serverus"
+   ```
+
 ## Uso
 
 ### Modo Interactivo (CLI Standard)
-Lanza el contenedor acoplándote a su TTY interactiva:
+Si creaste el alias en el paso 4, simplemente escribe:
 ```bash
-docker-compose run --rm serverus
+serverus
 ```
+*(Si no, lanza el contenedor manualmente con `docker-compose run --rm serverus`)*
+
 Dentro de la consola, podrás charlar directamente con el agente para realizar auditorías.
 
 ### Modo Watchdog (Auditoría Continua)
