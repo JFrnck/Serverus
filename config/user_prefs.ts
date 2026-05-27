@@ -99,15 +99,25 @@ export async function initializePlaybooks() {
 export async function loadConfig(): Promise<CodieConfig> {
   try {
     const configPath = getConfigPath();
+    if (!(await exists(configPath))) return {};
     const data = await Deno.readTextFile(configPath);
     return JSON.parse(data) as CodieConfig;
   } catch (error) {
     console.error("Error al leer la configuración:", error);
-    throw error;
+    return {};
   }
 }
 
 export async function hasConfig(): Promise<boolean> {
   const configPath = getConfigPath();
-  return await exists(configPath);
+  const fileExists = await exists(configPath);
+  if (fileExists) return true;
+  
+  if (Deno.env.get("OPENAI_API_KEY") || 
+      Deno.env.get("GEMINI_API_KEY") || 
+      Deno.env.get("ANTHROPIC_API_KEY") || 
+      Deno.env.get("OLLAMA_HOST")) {
+    return true;
+  }
+  return false;
 }
