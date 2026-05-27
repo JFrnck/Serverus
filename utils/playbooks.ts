@@ -1,45 +1,39 @@
-import { Select } from "@cliffy/prompt";
 import { colors } from "@cliffy/ansi/colors";
 import { getConfigDir } from "../config/user_prefs.ts";
-import { CodieSpinner } from "./ui.ts";
+import { exists } from "@std/fs";
 
-export async function selectPlaybook(domain: "dev" | "prod"): Promise<string | null> {
-  CodieSpinner.stop();
+export async function extractPlaybooks(userInput: string): Promise<string | null> {
+  const words = userInput.split(/\s+/);
+  // Extrayendo comandos que inician con / (ej. /front -> front) pero ignorando comandos como /edit
+  const ignoreList = ["edit", "code"];
+  const slashCommands = words
+    .filter(w => w.startsWith("/") && w.length > 1)
+    .map(w => w.substring(1))
+    .filter(cmd => !ignoreList.includes(cmd.toLowerCase()));
   
-  const dirPath = `${getConfigDir()}/playbooks/${domain}`;
-  const files: string[] = [];
+  if (slashCommands.length === 0) return null;
   
-  try {
-    for await (const dirEntry of Deno.readDir(dirPath)) {
-      if (dirEntry.isFile && dirEntry.name.endsWith(".md")) {
-        files.push(dirEntry.name);
-      }
+  const baseDir = getConfigDir();
+  const devDir = `${baseDir}/playbooks/dev`;
+  const prodDir = `${baseDir}/playbooks/prod`;
+  
+  let combinedPlaybook = "";
+  
+  for (const cmd of slashCommands) {
+    const filename = `${cmd}.md`;
+    let content = "";
+    
+    if (await exists(`${devDir}/${filename}`)) {
+      content = await Deno.readTextFile(`${devDir}/${filename}`);
+    } else if (await exists(`${prodDir}/${filename}`)) {
+      content = await Deno.readTextFile(`${prodDir}/${filename}`);
     }
-  } catch (_e) {
-    // Si no existe el directorio, lo ignoramos
+    
+    if (content) {
+      console.log(colors.cyan(`\n[+] Directiva cargada: /${cmd}`));
+      combinedPlaybook += `\n--- Playbook: ${cmd} ---\n${content}\n`;
+    }
   }
-
-  if (files.length === 0) {
-    CodieSpinner.start("Pensando...");
-    return null;
-  }
-
-  console.log(""); // Line break for UI
-  const selected = await Select.prompt({
-    message: "¿Deseas inyectar alguna directiva (Playbook) para esta tarea?",
-    options: ["Ninguna", ...files],
-  });
-
-  if (selected === "Ninguna") {
-    CodieSpinner.start("Reanudando ejecución...");
-    return null;
-  }
-
-  CodieSpinner.start(`Inyectando Playbook: ${selected}...`);
-  try {
-    return await Deno.readTextFile(`${dirPath}/${selected}`);
-  } catch (err) {
-    console.error(colors.red(`Error leyendo playbook ${selected}: ${err}`));
-    return null;
-  }
+  
+  return combinedPlaybook.length > 0 ? combinedPlaybook : null;
 }

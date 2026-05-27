@@ -23,7 +23,7 @@ export function getConfigDir(): string {
     throw new Error("No se pudo determinar el directorio HOME del usuario.");
   }
   
-  return join(home, ".codie");
+  return join(home, ".serverus");
 }
 
 export function getConfigPath(): string {
@@ -36,8 +36,8 @@ export function getSoulPath(): string {
 
 export async function initializeSoul(): Promise<void> {
   const soulPath = getSoulPath();
-  const defaultSoul = `# System Prompt de Codie
-Eres Codie, un ingeniero de software de nivel experto que asiste al usuario.
+  const defaultSoul = `# System Prompt de Serverus
+Eres Serverus, una Plataforma de SecOps e ingeniería de software de nivel experto.
 - Debes responder siempre de forma concisa y técnica.
 - Estás autorizado a usar herramientas del sistema cuando se te solicite, pero explica brevemente qué comando ejecutarás o por qué.
 `;

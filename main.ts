@@ -23,8 +23,8 @@ if (import.meta.main) {
   if (!isSetupOrHelp) {
     const configExists = await hasConfig();
     if (!configExists) {
-      console.error(colors.red("Error: Codie no está configurado."));
-      console.log(colors.yellow("Por favor, ejecuta 'codie setup' primero para configurar tu API Key."));
+      console.error(colors.red("Error: Serverus no está configurado."));
+      console.log(colors.yellow("Por favor, ejecuta 'serverus setup' primero para configurar tu API Key."));
       Deno.exit(1);
     }
   }
@@ -66,7 +66,7 @@ if (import.meta.main) {
 
          const sessionId = "default";
          
-         console.log(colors.bold.green("Codie inicializado.") + colors.gray(" Comandos: 'exit' | 'clear' | '/edit' (abre VS Code para código largo)\n"));
+         console.log(colors.bold.green("Serverus inicializado.") + colors.gray(" Comandos: 'exit' | 'clear' | '/edit' (abre editor para código largo)\n"));
 
          while (true) {
            let text = "";
@@ -168,7 +168,7 @@ if (import.meta.main) {
              const response = await route(text, sessionId, history);
              
              CodieSpinner.stop();
-             console.log(`\n${colors.bold.green("Codie:")}\n${renderMarkdown(response)}\n`);
+             console.log(`\n${colors.bold.green("Serverus:")}\n${renderMarkdown(response)}\n`);
            } catch (err) {
              CodieSpinner.stop();
              console.error(colors.red(`\nError: ${err instanceof Error ? err.message : String(err)}\n`));
@@ -183,7 +183,7 @@ if (import.meta.main) {
       })
       .command("setup", "Configura las preferencias iniciales y tus API Keys.")
       .action(async () => {
-        console.log(colors.bold.blue("=== Configuración de Codie ==="));
+        console.log(colors.bold.blue("=== Configuración de Serverus ==="));
         
         let existingConfig: any = null;
         if (await hasConfig()) {
@@ -280,7 +280,7 @@ if (import.meta.main) {
             watchdogTarget: finalWatchdogTarget || undefined,
             watchdogIntervalMinutes: finalInterval
           });
-          console.log(colors.green("\n¡Configuración guardada exitosamente en ~/.codie/config.json!"));
+          console.log(colors.green("\n¡Configuración guardada exitosamente en ~/.serverus/config.json!"));
           
           // Crear profiles.json por defecto si no existe
           const { getProfiles } = await import("./config/ai_profiles.ts");
@@ -291,7 +291,7 @@ if (import.meta.main) {
           Deno.exit(1);
         }
       })
-      .command("learn <file> <tech_name>", "Lee un archivo local y lo memoriza en la base de datos KV de Codie.")
+      .command("learn <file> <tech_name>", "Lee un archivo local y lo memoriza en la base de datos KV de Serverus.")
       .action(async (_options, file: string, tech_name: string) => {
         try {
           const content = await Deno.readTextFile(file);

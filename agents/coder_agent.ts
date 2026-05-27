@@ -1,11 +1,12 @@
 import { chat, ChatMessage } from "../core/llm_client.ts";
 import { getDynamicCoderTools } from "../tools/registry.ts";
 import { getSoul } from "../config/user_prefs.ts";
-import { selectPlaybook } from "../utils/playbooks.ts";
+import { extractPlaybooks } from "../utils/playbooks.ts";
 
 export async function executeCoderTask(sessionId: string, history: ChatMessage[]): Promise<string> {
   const soul = await getSoul();
-  const playbook = await selectPlaybook("dev");
+  const lastMessage = history.length > 0 ? history[history.length - 1].content : "";
+  const playbook = await extractPlaybooks(lastMessage);
   
   const { getProfiles } = await import("../config/ai_profiles.ts");
   const profiles = await getProfiles();
